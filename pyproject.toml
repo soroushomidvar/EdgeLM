@@ -1,0 +1,27 @@
+[project]
+name = "edge"
+version = "0.1.0"
+description = "EdgeLM: edge demonstration selection for LLM data wrangling"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "pyyaml",
+    "torch",
+    "sentence-transformers>=2.2.0",
+    "transformers>=4.45",
+    "accelerate>=1.0",
+    "huggingface-hub",
+    "openpyxl",
+    "openai",
+    "python-dotenv",
+]
+
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["src", "src.edge", "src.utils"]

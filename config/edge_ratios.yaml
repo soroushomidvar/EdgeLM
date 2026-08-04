@@ -1,0 +1,14 @@
+# Per-model, per-dataset split of the K demonstration budget between the two edge
+# components, written as `diverse` (data edge) and `mistake` (model edge).
+#
+# Only read when `edge.per_dataset_ratio` is true in config/config.yaml. A dataset
+# that is not listed for the model being run is selected once by pool
+# cross-validation on that dataset's own pool and appended here, so later runs reuse
+# it. Delete an entry to have it selected again.
+#
+# Starts empty: with `per_dataset_ratio: false` (the default) the fixed
+# `edge.ratio` in config/config.yaml is used instead and this file stays unused.
+#
+# Format:
+#   <model tag>:
+#     <dataset>: {diverse: 2, mistake: 3}

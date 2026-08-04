@@ -1,0 +1,98 @@
+# Main configuration. Read by src/edge/harness.py (--config overrides the path);
+# any CLI flag overrides the value set here.
+
+# Tasks to run (one Excel report per task). Names match the folders under data/.
+tasks: [error_detection, entity_matching, schema_matching, data_imputation,
+        anomaly_detection]
+
+# Model + provider (see config/models.yaml). provider: null uses the model's own
+# provider entry; override with local | openai | openrouter.
+provider: null
+model: llama8b             # a key in config/models.yaml, or a literal HF id/path
+
+# Sentence-transformer used to retrieve demonstrations.
+embedder: sentence-transformers/all-mpnet-base-v2
+
+# Where one JSON line per mode is appended.
+out: results/results.jsonl
+
+# Demonstration-selection modes to evaluate. zero = none, random = K random,
+# similar = K nearest, diverse = K label-balanced, edge = the edge: block below
+# (local models only).
+modes: [zero, random, similar, diverse, edge]
+
+# Retrieval similarity per task: mpnet = sentence-embedding similarity,
+# charsim = character-n-gram similarity. Tasks not listed use `default`.
+similarity:
+  default: mpnet
+  error_detection: charsim
+  schema_matching: charsim
+
+# Edge prompt = data-edge (label-diverse contrast) + model-edge (mined mistakes),
+# K demos total. A per-query boundary gate (gate_window) routes the data-edge slots
+# to the contrast or to the nearest neighbours.
+#
+# How the K budget is split between the two components:
+#   per_dataset_ratio: false -> use `ratio` below for every dataset (a per-task entry
+#                               overrides `default`).
+#   per_dataset_ratio: true  -> use the split stored for this (model, dataset) in
+#                               config/edge_ratios.yaml; if none is stored yet, select
+#                               one by pool cross-validation and save it there.
+edge:
+  K: 5
+  per_dataset_ratio: false
+  ratio:
+    default: {diverse: 2, mistake: 3}
+  gate_window: 5
+  diverse_window: 5
+  dedup_demos: true
+
+# Evaluation settings. test_size / pool_size take a plain count or a block
+# {enabled, mode: fraction|count, fraction, count, max_count}.
+eval:
+  K: 5
+  test_size:
+    enabled: true
+    mode: fraction
+    fraction: 1.0
+    count: 96
+    max_count: 1000
+  pool_size:
+    enabled: true
+    mode: fraction
+    fraction: 1.0
+    count: 400
+    max_count: 1000
+  batch: 8
+  max_new: 32
+  max_len: 6144
+  seed: 42
+
+# Data locations (populate with src/data_download.py).
+data:
+  instance_cap: 2500          # per-dataset cap used by src/eval.py's split helper
+                              # (null = no cap)
+  imputation_datasets: [Splice, DiabetesPima, BalanceScale]
+  error_detection_dir: data/error_detection
+  entity_matching_csv: data/entity_matching
+  schema_matching_csv: data/schema_matching
+
+# Compute backend for provider=local.
+#   local   = run on this machine's GPU
+#   cluster = submit a SLURM job via src/submit_cluster.py (reads the cluster block;
+#             cluster login and SSH key come from .env as CLUSTER_USER /
+#             CLUSTER_SSH_KEY).
+compute:
+  backend: local              # local | cluster
+  cluster:
+    host: your-cluster.example.edu   # SSH host
+    account: your-account            # SLURM --account
+    remote_dir: $HOME/edge           # remote project root + results
+    models_dir: $HOME/edge/models    # staged model weights (absolute path)
+    modules: [python/3.11]           # `module load` these before activating the venv
+    venv_path: $HOME/edge/.venv      # virtualenv reused across jobs (uv sync creates .venv)
+    time: "03:00:00"
+    mem: 64G
+    cpus_per_task: 8
+    gpus_per_node: h100:1
+    partition: null

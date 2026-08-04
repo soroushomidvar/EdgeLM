@@ -1,0 +1,12 @@
+# Data-imputation dataset registry: the PairImpute loader looks each dataset up
+# here by name (input_path + target_column, the column whose value is masked).
+# Which of them are active is set by `data.imputation_datasets` in
+# config/config.yaml.
+#
+# The other tasks need no registry: each loads every dataset it finds under the
+# task directory configured in config/config.yaml.
+
+data_imputation:
+  Splice:       {input_path: data/data_imputation/splice.csv,        target_column: splice_junction}
+  DiabetesPima: {input_path: data/data_imputation/diabetes_pima.csv, target_column: class}
+  BalanceScale: {input_path: data/data_imputation/balance_scale.csv, target_column: balance}

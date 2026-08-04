@@ -1,0 +1,19 @@
+# Model registry. Reference a model by KEY anywhere a model is expected
+# (config.yaml `model:`, --model on the CLI). An unknown key is treated as a
+# literal HuggingFace id / path, so any model can be run without editing here.
+#
+#   local      = HuggingFace weights on a local GPU (local_path = HF id/path)
+#   openai     = OpenAI API (OPENAI_API_KEY in env/.env)
+#   openrouter = OpenRouter API (OPENROUTER_API_KEY in env/.env)
+
+default: [llama8b]
+
+models:
+  # --- local (open-weight) ---
+  qwen7b:      {provider: local, local_path: Qwen/Qwen2.5-7B-Instruct}
+  llama8b:     {provider: local, local_path: unsloth/Meta-Llama-3.1-8B-Instruct}
+  mistralnemo: {provider: local, local_path: unsloth/Mistral-Nemo-Instruct-2407}
+
+  # --- hosted API ---
+  gpt-4o-mini: {provider: openai, model: gpt-4o-mini}
+  qwen-or:     {provider: openrouter, model: qwen/qwen3-8b}
